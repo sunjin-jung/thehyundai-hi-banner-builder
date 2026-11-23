@@ -1,0 +1,53 @@
+/*
+  배너 위 텍스트 1개 — contentStack 안에서 위치가 정해지고,
+  높이는 표시되는 줄 수만큼만 차지합니다.
+  편집 상태 표시선은 Editor 전용 UI — Export에는 포함하지 않습니다.
+*/
+.text-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden; /* 최대 줄 수 높이 밖으로는 그리지 않음 */
+  pointer-events: auto;
+  cursor: text;
+  border-radius: 2px;
+}
+
+/* 마우스를 올리면 아주 약하게 영역 표시 */
+.text-frame:hover {
+  outline: calc(1px / var(--view-scale, 1)) dashed rgba(255, 255, 255, 0.45);
+}
+
+/* 편집 중: 약한 실선 + 아주 옅은 배경 */
+.text-frame.is-editing {
+  outline: calc(1px / var(--view-scale, 1)) solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* 평소 표시: 허용 줄 수까지만 + 넘치면 마지막에 … */
+.text-frame__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.text-frame__placeholder {
+  opacity: 0.5;
+}
+
+/* 편집 입력창: 영역 높이를 넘으면 안에서 스크롤 (영역 크기는 그대로) */
+.text-frame__input {
+  min-height: 1lh;
+  overflow-y: auto;
+  outline: none;
+  scrollbar-width: none;
+  caret-color: currentColor;
+}
+
+.text-frame__input::-webkit-scrollbar {
+  display: none;
+}
+
+.text-frame__input:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.5;
+}

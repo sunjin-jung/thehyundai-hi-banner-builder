@@ -1,0 +1,176 @@
+/*
+  Figma: Control Panel_단일 배너 (1:3687)
+  위쪽(설정)과 아래쪽(Export)을 양 끝으로 벌려 배치.
+  화면 높이가 모자라면 패널 안에서 스크롤됩니다.
+*/
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-white);
+  border-left: 1px solid var(--color-panel-border);
+}
+
+/* 제목 줄 아래 32px 띄우고 본문 시작 */
+.control-panel__top {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* "배너 구성" — 왼쪽 "미리보기" 줄과 같은 높이 80 */
+.control-panel__bar {
+  display: flex;
+  align-items: center;
+  height: var(--editor-bar-height);
+  padding: 0 var(--editor-panel-padding-x);
+  border-bottom: 1px solid var(--color-gray-200);
+  flex-shrink: 0;
+}
+
+.control-panel__title {
+  font-size: 24px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.control-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* "이미지 업로드"와 "업로드된 이미지" 사이 36 */
+.control-panel__image-group {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.control-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 var(--editor-panel-padding-x);
+}
+
+.control-panel__section-title {
+  font-size: 18px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-black);
+}
+
+.control-panel__label {
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+}
+
+/* 구분선: 위아래 10px 여백 + 1px 선 */
+.control-panel__divider {
+  margin: 10px var(--editor-panel-padding-x);
+  border: 0;
+  border-top: 1px solid var(--color-gray-100);
+}
+
+/* 뱃지 / 텍스트 토글 사이 72 */
+.control-panel__toggles {
+  display: flex;
+  align-items: center;
+  gap: 72px;
+}
+
+/* ---------- 텍스트 영역 초과 오류 (Figma: 빨간 ⓘ + 문구) ---------- */
+.control-panel__errors {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.control-panel__error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: var(--font-weight-regular);
+  line-height: 20px;
+  color: var(--color-error);
+}
+
+.control-panel__error-icon {
+  flex-shrink: 0;
+}
+
+/* 업로드된 이미지가 없을 때 안내 */
+.image-list__empty {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-gray-400);
+}
+
+/* ---------- 업로드된 이미지 목록 (간격 6) ---------- */
+.image-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Export ---------- */
+.control-panel__export {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px var(--editor-panel-padding-x);
+}
+
+.control-panel__export-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.control-panel__export-title {
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.control-panel__export-size {
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-export-size);
+}
+
+/* 검정 큰 버튼 (Figma: Button_Large) */
+.button-large {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+  color: var(--color-white);
+  background: var(--color-black);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+/* 비활성 (준비 중인 배너 등) */
+.button-large:disabled {
+  color: var(--color-gray-300); /* #A8ACB4 */
+  background: var(--color-gray-50); /* #EDEEF0 */
+  cursor: default;
+}
+
+/* Export 버튼 아래 안내/오류 — 버튼과의 간격은 패널 gap(16) 사용 */
+.control-panel__export .field-message {
+  margin-top: -8px;
+  white-space: pre-line;
+}

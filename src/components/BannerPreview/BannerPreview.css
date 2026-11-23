@@ -1,0 +1,209 @@
+/*
+  Figma: Banner_Main_01_Case (1:3753) — 375 × 468
+  모든 수치는 375px 기준 디자인 크기입니다.
+*/
+.banner-preview {
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.banner-preview.is-editing {
+  cursor: default;
+}
+
+/* 실제 배너 영역: 프레임 크기로 잘라냄 (Export 대상) */
+.banner-preview__clip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--color-white);
+}
+
+/* ---------- 이미지 ---------- */
+/* 위치·크기는 transform 계산 결과(left/top/width/height)로 지정됩니다 */
+.banner-preview__image {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* 원본 크기를 아직 모를 때 잠시 사용하는 기본 cover 표시 */
+.banner-preview__image--cover {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 편집 중: 프레임 밖으로 나간 부분 (Editor 전용, Export 제외) */
+.banner-preview__image--outside {
+  z-index: 0;
+  opacity: 0.3;
+}
+
+/* 편집 중: 배너 프레임 경계선 (Editor 전용) */
+.banner-preview__frame-line {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  outline: calc(1px / var(--view-scale, 1)) solid rgba(0, 0, 0, 0.55);
+}
+
+/* "준비 중" 배너: 배경 없이 문구만 */
+.banner-preview--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--color-gray-400);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.banner-preview__image--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  color: var(--color-gray-400);
+  background: var(--color-gray-50);
+}
+
+/* Dim: 하단 검정 그라데이션 (높이 166, 50%) — 텍스트 ON일 때만 표시 */
+.banner-preview__dim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 166px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000000);
+  opacity: 0.5;
+}
+
+/* ---------- 서비스 UI: AD 표시 ---------- */
+.banner-preview__ad {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  height: 20px;
+  padding: 2px 5px 2px 6px;
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  letter-spacing: -0.25px;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(0, 0, 0, 0.12);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+/* ---------- 서비스 UI: 페이지네이션 ---------- */
+.banner-preview__pagination {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  letter-spacing: -0.25px;
+  color: var(--color-white);
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+  border-top-left-radius: var(--radius-sm);
+}
+
+.banner-preview__pagination-total {
+  opacity: 0.6;
+}
+
+/* 일시정지 아이콘: 12×12 안에 세로 막대 2개 */
+.banner-preview__pause {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.banner-preview__pause::before,
+.banner-preview__pause::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 1px;
+  height: 8px;
+  background: var(--color-white);
+}
+
+.banner-preview__pause::before {
+  left: 3px;
+}
+
+.banner-preview__pause::after {
+  left: 8px;
+}
+
+.banner-preview__plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- 뱃지 + 텍스트 레이어 ----------
+   위치·크기는 src/data/bannerTemplates.ts 값으로 정해집니다.
+   (텍스트 글자 스타일은 EditableTextFrame에서 Template 값으로 적용) */
+.banner-preview__text-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden; /* 배너 프레임 밖으로는 그리지 않음 */
+  pointer-events: none; /* 텍스트 영역만 클릭 가능, 나머지는 아래 이미지로 통과 */
+}
+
+/*
+  Bottom-anchored Content Stack (위→아래: Badge, Main Title, Subtitle)
+  - bottom: 배너 하단 고정 여백 → Subtitle 하단 위치는 항상 같음
+  - 내용이 늘면 위로, 줄면 아래로 (flex column + 하단 고정)
+  - 간격은 "실제로 보이는 요소 사이"에만 들어감 → 뱃지 OFF면 뱃지 간격도 사라짐
+*/
+.banner-preview__content-stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Badge ↔ Main Title 간격 */
+.banner-preview__badge + .text-frame {
+  margin-top: var(--badge-gap);
+}
+
+/* Main Title ↔ Subtitle 간격 */
+.text-frame + .text-frame {
+  margin-top: var(--text-gap);
+}
+
+.banner-preview__badge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  letter-spacing: -0.25px;
+  white-space: nowrap;
+  color: var(--color-black);
+  background: var(--color-point-green);
+  border-radius: var(--radius-sm);
+}

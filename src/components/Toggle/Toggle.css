@@ -1,0 +1,37 @@
+/* Figma: 뱃지/텍스트 토글 묶음 — 폭 80, 라벨과 스위치 간격 6 */
+.toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 80px;
+}
+
+.toggle__label {
+  font-size: 16px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-800);
+}
+
+.toggle__switch {
+  display: flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.toggle__switch:focus-visible {
+  outline: 2px solid var(--color-black);
+  outline-offset: 2px;
+}
+
+/* 비활성: 누를 수 없고 흐리게 */
+.toggle.is-disabled .toggle__label {
+  color: var(--color-gray-300);
+}
+
+.toggle__switch:disabled {
+  cursor: default;
+}

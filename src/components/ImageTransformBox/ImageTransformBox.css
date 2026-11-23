@@ -1,0 +1,69 @@
+/*
+  이미지 편집용 Bounding Box + 조절점 (Editor 전용 UI)
+
+  --view-scale: 지금 화면에 보이는 배율 (PreviewWorkspace가 넣어줌).
+  선 두께·조절점 크기를 이 값으로 나눠서, 화면을 확대/축소해도
+  조절점이 항상 같은 크기로 보이게 합니다.
+
+  ▶ 조절점 디자인을 바꾸려면 아래 변수만 수정하세요.
+*/
+.image-transform-box,
+.image-transform-box__handles {
+  --handle-size: 8px;   /* 조절점 크기 */
+  --handle-border: 1px; /* 조절점 테두리 두께 */
+  --box-border: 1px;    /* Bounding Box 선 두께 */
+}
+
+.image-transform-box {
+  position: absolute;
+  z-index: 3;
+  cursor: move;
+  touch-action: none;
+  outline: calc(var(--box-border) / var(--view-scale, 1)) solid var(--color-edit-blue);
+}
+
+/* 조절점 묶음: 배너 텍스트 영역보다 위에 그림 (빈 공간은 클릭 통과) */
+.image-transform-box__handles {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.image-transform-box__handle {
+  pointer-events: auto;
+  touch-action: none;
+  position: absolute;
+  width: calc(var(--handle-size) / var(--view-scale, 1));
+  height: calc(var(--handle-size) / var(--view-scale, 1));
+  background: var(--color-white);
+  border: calc(var(--handle-border) / var(--view-scale, 1)) solid var(--color-edit-blue);
+  transform: translate(-50%, -50%);
+}
+
+/* 눈에 보이는 크기보다 조금 넓은 클릭 영역 */
+.image-transform-box__handle::before {
+  content: '';
+  position: absolute;
+  inset: calc(-5px / var(--view-scale, 1));
+}
+
+/* 조절점별 마우스 커서 */
+.image-transform-box__handle--nw,
+.image-transform-box__handle--se {
+  cursor: nwse-resize;
+}
+
+.image-transform-box__handle--ne,
+.image-transform-box__handle--sw {
+  cursor: nesw-resize;
+}
+
+.image-transform-box__handle--n,
+.image-transform-box__handle--s {
+  cursor: ns-resize;
+}
+
+.image-transform-box__handle--e,
+.image-transform-box__handle--w {
+  cursor: ew-resize;
+}

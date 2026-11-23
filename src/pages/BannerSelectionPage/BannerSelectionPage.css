@@ -1,0 +1,13 @@
+/*
+  배너 선택 화면 레이아웃
+  - 콘텐츠 최대 폭 1112px(=4열)로 가운데 정렬 → 1920px에서도 카드가 커지거나 5~6열이 되지 않음
+  - 좌우 최소 여백 32px
+*/
+.selection-page {
+  padding: var(--selection-padding-top) var(--page-padding-x) 120px;
+}
+
+.selection-page__content {
+  max-width: var(--selection-max-width);
+  margin: 0 auto;
+}

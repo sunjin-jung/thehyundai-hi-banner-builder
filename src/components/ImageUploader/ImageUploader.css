@@ -1,0 +1,57 @@
+/* "이미지 업로드" 영역 — 점선 박스 (Control Panel 안) */
+.image-uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 실제 파일 선택 input은 숨기고 점선 박스 클릭으로 엶 */
+.image-uploader__input {
+  display: none;
+}
+
+/* ---------- 업로드 영역 (점선 박스) ----------
+   상태: Default / Hover / Drag Over / Error */
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 0;
+  font-size: 16px;
+  color: var(--color-gray-600);
+  background: var(--color-white);
+  border: 1px dashed var(--color-gray-200);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.upload-dropzone:hover {
+  background: var(--color-gray-30);
+}
+
+/* 파일을 끌고 올라왔을 때: 테두리 진하게 + 배경 아주 약하게 */
+.upload-dropzone.is-drag-over {
+  background: var(--color-gray-30);
+  border-color: var(--color-gray-600);
+}
+
+/* 지원하지 않는 파일 등 오류 (Figma: 빨간 점선) */
+.upload-dropzone.is-error {
+  border-color: var(--color-upload-error);
+}
+
+.upload-dropzone.is-drag-over.is-error {
+  border-color: var(--color-gray-600);
+}
+
+.upload-dropzone__primary {
+  font-weight: var(--font-weight-semibold);
+}
+
+.upload-dropzone__secondary {
+  font-weight: var(--font-weight-regular);
+}

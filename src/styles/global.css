@@ -1,0 +1,41 @@
+/* 전체 공통 스타일 (reset + 기본 폰트) */
+@import 'pretendard/dist/web/static/pretendard.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: var(--min-desktop-width);
+  font-family: var(--font-family);
+  line-height: var(--line-height-base);
+  color: var(--color-black);
+  background: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}

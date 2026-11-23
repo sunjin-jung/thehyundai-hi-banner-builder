@@ -1,0 +1,13 @@
+/*
+  Editor 레이아웃
+  - 헤더 아래 남은 화면 높이를 모두 사용
+  - 왼쪽 Preview Workspace = 남는 폭 전부 (1fr)
+  - 오른쪽 Control Panel = 360px 고정
+  → 1440 → 1920으로 넓어지면 Preview Workspace만 넓어집니다.
+*/
+.editor-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--editor-panel-width);
+  height: calc(100vh - var(--header-height));
+  min-height: 560px; /* 아주 낮은 창에서는 페이지 전체가 스크롤 */
+}

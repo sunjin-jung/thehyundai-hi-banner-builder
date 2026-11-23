@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.local
+# TypeScript 빌드 캐시
+*.tsbuildinfo
+# 에디터·도구 설정
+.claude
+.vscode

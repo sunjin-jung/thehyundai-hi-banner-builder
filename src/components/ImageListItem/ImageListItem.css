@@ -1,0 +1,92 @@
+/*
+  Figma: Image_List — 패딩 6/8/6/6, radius 4
+  - Default: 배경 없음, 삭제 버튼 숨김
+  - Hover:   Gray/30 배경 + 오른쪽 휴지통
+*/
+.image-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.image-list-item:hover,
+.image-list-item:focus-within {
+  background: var(--color-gray-30);
+}
+
+/* 라디오 + 번호 + 파일 정보 전체가 하나의 클릭 영역 */
+.image-list-item__select {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.image-list-item__index {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.image-list-item__number {
+  width: 10px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--color-gray-500);
+}
+
+.image-list-item__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.image-list-item__thumb {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--color-black);
+  border-radius: var(--radius-sm);
+}
+
+.image-list-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-list-item__name {
+  overflow: hidden;
+  font-size: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-gray-700);
+}
+
+.image-list-item__delete {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.image-list-item:hover .image-list-item__delete,
+.image-list-item:focus-within .image-list-item__delete {
+  visibility: visible;
+}

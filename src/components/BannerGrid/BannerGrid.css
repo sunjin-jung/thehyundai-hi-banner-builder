@@ -1,0 +1,21 @@
+/*
+  반응형 그리드
+  - 카드 폭은 260px로 고정, 들어갈 수 있는 만큼 열이 생깁니다(auto-fill).
+  - 부모(.selection-page__content)의 max-width가 1112px이라 최대 4열.
+    → 1920px처럼 넓어도 4열 유지, 1024px 근처에서는 3열로 자연스럽게 줄어듭니다.
+  - 열이 줄어도 카드 묶음은 화면 가운데 정렬.
+*/
+.banner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--card-width));
+  justify-content: center;
+  column-gap: var(--card-gap-x);
+  row-gap: var(--card-gap-y);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.banner-grid__item {
+  display: flex;
+}

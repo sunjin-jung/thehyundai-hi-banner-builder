@@ -1,0 +1,22 @@
+/* 업로드 영역 아래 오류/안내 문구 — 위 요소와 8px 간격 */
+.field-message {
+  display: flex;
+  align-items: flex-start; /* 두 줄이 되면 아이콘은 첫 줄에 */
+  gap: 4px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+}
+
+.field-message--error {
+  color: var(--color-upload-error);
+}
+
+.field-message--info {
+  color: var(--color-gray-600);
+}
+
+.field-message__icon {
+  flex-shrink: 0;
+}
