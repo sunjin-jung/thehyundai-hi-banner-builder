@@ -170,10 +170,13 @@ export default function BannerPreview({
               </span>
             )}
             {visibility.showText &&
-              TEXT_FIELDS.map((field) => (
+              TEXT_FIELDS.map((field) => {
+                const config = template.textConfig[field];
+                if (!config) return null;
+                return (
                 <EditableTextFrame
                   key={field}
-                  config={template.textConfig[field]}
+                  config={config}
                   value={content[field]}
                   isEditing={editingField === field}
                   isOverflow={textOverflow[field]}
@@ -181,7 +184,8 @@ export default function BannerPreview({
                   onChange={(value) => onTextChange(field, value)}
                   onEndEdit={() => onEndTextEdit(field)}
                 />
-              ))}
+                );
+              })}
           </div>
         </div>
       )}

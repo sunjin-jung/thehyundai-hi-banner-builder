@@ -50,6 +50,65 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
       },
     },
   },
+
+  /* Figma: Banner_Ads_02 (배너_1단 띠 배너 롤링 타입, 686×140 → 화면 343×70) */
+  'strip-rolling': {
+    // 한 줄 타이틀: 왼쪽 16, 폭 311, 위아래 가운데 (아래 여백 26 = (70 - 18) / 2)
+    contentStack: {
+      x: 16,
+      width: 311,
+      bottomPadding: 26,
+      badgeGap: 6, // 뱃지(AD)와 타이틀 사이 가로 간격
+      textGap: 0,
+    },
+    badge: { height: 16 },
+    maxImages: 10,
+    maxBanners: 3,
+    supportsFill: true,
+    textConfig: {
+      mainTitle: {
+        label: '타이틀',
+        maxLines: 1,
+        fontSize: 13,
+        lineHeight: 18,
+        fontWeight: 700,
+        letterSpacing: -0.25,
+        color: '#ffffff',
+        textAlign: 'left',
+        placeholder: '타이틀을 입력해주세요',
+      },
+    },
+  },
+
+  /* Figma 18:2001 (정방형 2열 타이틀 배너, 336×336 → 화면 168×168) */
+  'square-grid': {
+    // 타이틀은 이미지 아래 한 줄 (이미지와 8px 간격, 폭 = 이미지 폭)
+    // 묶음 전체 여백·간격은 SquareBannerGrid.tsx 위쪽 상수에서 수정
+    contentStack: {
+      x: 0,
+      width: 168,
+      bottomPadding: 0,
+      badgeGap: 4, // 뱃지와 타이틀 사이 가로 간격
+      textGap: 0,
+    },
+    badge: { height: 16 },
+    maxImages: 10,
+    maxBanners: 8,
+    initialBanners: 4,
+    textConfig: {
+      mainTitle: {
+        label: '타이틀',
+        maxLines: 1,
+        fontSize: 13,
+        lineHeight: 18,
+        fontWeight: 700,
+        letterSpacing: -0.2,
+        color: '#000000',
+        textAlign: 'left',
+        placeholder: '타이틀을 입력해주세요',
+      },
+    },
+  },
 };
 
 export const getBannerTemplate = (layout: BannerLayout) => bannerTemplates[layout];

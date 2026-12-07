@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { BannerType, UploadedImage } from '../../types/banner';
 import ImageListItem from '../ImageListItem/ImageListItem';
 import ImageUploader from '../ImageUploader/ImageUploader';
@@ -26,6 +27,12 @@ interface ControlPanelProps {
   exportError: string | null;
   /** 내보낼 이미지가 선택되어 있는지 */
   hasExportImage: boolean;
+  /** 배너가 여러 개인데 아무것도 선택하지 않았을 때 "업로드된 이미지" 자리에 보일 안내 */
+  selectionMessage?: string | null;
+  /** "색상" 섹션 (색상을 쓰는 배너만) */
+  colorSection?: ReactNode;
+  /** Export 사이즈 옆에 붙일 설명 (예: "× 3장") */
+  exportNote?: string;
 }
 
 /**
@@ -50,6 +57,9 @@ export default function ControlPanel({
   isExporting,
   exportError,
   hasExportImage,
+  selectionMessage,
+  colorSection,
+  exportNote,
 }: ControlPanelProps) {
   const isReady = banner.isEditorReady;
 
@@ -71,7 +81,10 @@ export default function ControlPanel({
             {/* 업로드된 이미지 */}
             <section className="control-panel__section">
               <h3 className="control-panel__section-title">업로드된 이미지</h3>
-              {images.length > 0 ? (
+              {selectionMessage ? (
+                // 배너가 여러 개인데 선택하지 않았을 때 (Figma: 배너 하나를 선택해주세요)
+                <p className="image-list__select-hint">{selectionMessage}</p>
+              ) : images.length > 0 ? (
                 <ul className="image-list" role="radiogroup" aria-label="사용할 이미지 선택">
                   {images.map((image, index) => (
                     <ImageListItem
@@ -92,6 +105,14 @@ export default function ControlPanel({
           </div>
 
           <hr className="control-panel__divider" />
+
+          {/* 색상 (띠 배너 등 색상을 쓰는 배너만) */}
+          {colorSection && (
+            <>
+              {colorSection}
+              <hr className="control-panel__divider" />
+            </>
+          )}
 
           {/* 미리보기 세팅 */}
           <section className="control-panel__section">
@@ -124,7 +145,7 @@ export default function ControlPanel({
           <span className="control-panel__export-title">Export</span>
           {isReady && (
             <span className="control-panel__export-size">
-              {banner.width}x{banner.height}px
+              {banner.width}x{banner.height}px{exportNote ? ` ${exportNote}` : ''}
             </span>
           )}
         </div>

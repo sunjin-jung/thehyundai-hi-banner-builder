@@ -20,6 +20,7 @@ interface EditableTextFrameProps {
  * - 높이 = 실제 표시 줄 수 × lineHeight (최대 maxLines줄) → 줄 수에 따라 Stack이 위아래로 움직임
  * - 평소: 허용 줄 수까지만 보여주고 넘치면 끝을 "…"로 표시 (CSS로만 자름 → 원문은 그대로)
  * - 클릭: 같은 자리에서 바로 편집 (전체 원문이 보임)
+ * - 한 줄 텍스트(maxLines 1): 한 줄을 넘는 입력은 받지 않음 (Enter 줄바꿈도 막음)
  */
 export default function EditableTextFrame({
   config,
@@ -51,10 +52,13 @@ export default function EditableTextFrame({
     >
       {isEditing ? (
         <TextInput
-          style={{ ...textStyle, maxHeight }}
+          // 한 줄 텍스트는 끝의 띄어쓰기도 자리를 차지하게 (break-spaces) → 공백도 한 줄을 넘으면 막힘
+          style={{ ...textStyle, maxHeight, ...(config.maxLines === 1 && { whiteSpace: 'break-spaces' }) }}
           initialValue={value}
           placeholder={config.placeholder}
           label={config.label}
+          // 한 줄 텍스트는 한 줄 높이를 넘으면 더 입력되지 않음
+          limitHeight={config.maxLines === 1 ? maxHeight : undefined}
           onChange={onChange}
           onEndEdit={onEndEdit}
         />
@@ -77,13 +81,51 @@ interface TextInputProps {
   initialValue: string;
   placeholder: string;
   label: string;
+  /** 이 높이를 넘는 입력은 되돌림 (없으면 제한 없음 — 넘쳐도 입력은 되고 오류만 표시) */
+  limitHeight?: number;
   onChange: (value: string) => void;
   onEndEdit: () => void;
 }
 
+/** 입력창 안 커서 위치 (글자 수) */
+function getCaretOffset(el: HTMLElement) {
+  const selection = window.getSelection();
+  if (!selection?.rangeCount) return 0;
+  const current = selection.getRangeAt(0);
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  range.setEnd(current.endContainer, current.endOffset);
+  return range.toString().length;
+}
+
+/** 입력창 안 커서를 offset 글자 위치로 옮김 */
+function setCaretOffset(el: HTMLElement, offset: number) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let left = offset;
+  let node = walker.nextNode();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  range.collapse(false); // 기본: 맨 끝
+  while (node) {
+    const length = node.textContent?.length ?? 0;
+    if (left <= length) {
+      range.setStart(node, left);
+      range.collapse(true);
+      break;
+    }
+    left -= length;
+    node = walker.nextNode();
+  }
+  const selection = window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
 /** 편집 중 입력창. 처음 열릴 때 원문 전체를 넣고, 이후엔 입력한 그대로 둡니다. */
-function TextInput({ style, initialValue, placeholder, label, onChange, onEndEdit }: TextInputProps) {
+function TextInput({ style, initialValue, placeholder, label, limitHeight, onChange, onEndEdit }: TextInputProps) {
   const ref = useRef<HTMLDivElement>(null);
+  /** 마지막으로 허용된 문구 (한 줄을 넘으면 이 값으로 되돌림) */
+  const lastValidRef = useRef(initialValue);
 
   // 열릴 때 1번만: 원문 채우기 + 포커스 + 커서를 맨 끝으로
   useLayoutEffect(() => {
@@ -106,6 +148,29 @@ function TextInput({ style, initialValue, placeholder, label, onChange, onEndEdi
     return text.endsWith('\n') && !text.endsWith('\n\n') ? text.slice(0, -1) : text;
   };
 
+  /**
+   * 입력이 바뀔 때마다 호출.
+   * 한 줄 제한이 있고 글자가 늘어서 영역을 넘으면 → 방금 입력한 글자를 취소하고 커서는 입력하던 자리로.
+   * (지우는 중이면 넘친 상태여도 그대로 둠 — 이미 긴 문구도 줄여 나갈 수 있게)
+   */
+  const commitInput = () => {
+    const el = ref.current;
+    if (!el) return;
+    const value = readValue();
+    const previous = lastValidRef.current;
+    // 넘침 판정: 줄이 늘었거나(높이), 이어진 띄어쓰기처럼 줄바꿈 안 되는 글자가 옆으로 넘쳤거나(폭)
+    const isOver = el.scrollHeight > (limitHeight ?? Infinity) + 1 || el.scrollWidth > el.clientWidth + 1;
+    if (limitHeight !== undefined && value.length > previous.length && isOver) {
+      const caret = getCaretOffset(el) - (value.length - previous.length);
+      el.textContent = previous;
+      setCaretOffset(el, Math.max(0, caret));
+      onChange(previous);
+      return;
+    }
+    lastValidRef.current = value;
+    onChange(value);
+  };
+
   // 붙여넣기는 서식 없이 글자만
   const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -123,7 +188,12 @@ function TextInput({ style, initialValue, placeholder, label, onChange, onEndEdi
       aria-multiline="true"
       aria-label={label}
       data-placeholder={placeholder}
-      onInput={() => onChange(readValue())}
+      onInput={(e) => {
+        // 한글 조합 중에는 화면만 갱신하고, 글자가 완성되면(compositionend) 한 줄 초과를 검사
+        if ((e.nativeEvent as InputEvent).isComposing) onChange(readValue());
+        else commitInput();
+      }}
+      onCompositionEnd={commitInput}
       onPaste={handlePaste}
       onBlur={onEndEdit}
       onKeyDown={(e) => {
@@ -131,6 +201,8 @@ function TextInput({ style, initialValue, placeholder, label, onChange, onEndEdi
           e.preventDefault();
           ref.current?.blur();
         }
+        // 한 줄 텍스트는 Enter 줄바꿈 없음
+        if (e.key === 'Enter' && limitHeight !== undefined && !e.nativeEvent.isComposing) e.preventDefault();
       }}
     />
   );

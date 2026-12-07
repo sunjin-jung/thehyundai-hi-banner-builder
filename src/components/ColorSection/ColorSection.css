@@ -1,0 +1,108 @@
+/* Control Panel "색상" 섹션 (Figma: 행 295 = 값 145 + 투명도 74 + 아이콘 24×2) */
+.color-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.color-section__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.color-section__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.color-section__row.is-hidden .color-section__value,
+.color-section__row.is-hidden .color-section__opacity {
+  opacity: 0.45;
+}
+
+/* 견본 + HEX (Figma 145×35) */
+.color-section__value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 145px;
+  height: 35px;
+  padding: 0 7px;
+  background: var(--color-gray-30);
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.color-section__value.is-active {
+  border-color: var(--color-edit-blue);
+}
+
+.color-section__swatch {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.color-section__value .color-field {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  font-size: 16px;
+  color: var(--color-gray-700);
+  background: none;
+  border: 0;
+}
+
+.color-section__gradient-label {
+  flex: 1;
+  padding: 0;
+  font-size: 16px;
+  text-align: left;
+  color: var(--color-gray-700);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* 투명도 (Figma 74×35) */
+.color-section__opacity.number-field {
+  width: 74px;
+  height: 35px;
+  padding: 0 10px 0 7px;
+  font-size: 16px;
+  color: var(--color-gray-700);
+}
+
+.color-section__actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.color-section__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--color-gray-700);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.color-section__icon-btn:hover {
+  background: var(--color-gray-30);
+}

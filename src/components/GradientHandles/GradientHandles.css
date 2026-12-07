@@ -1,0 +1,36 @@
+/* 그라디언트 방향 조절점 (Editor 전용) — 화면 확대/축소와 관계없이 같은 크기로 보이게 --view-scale로 나눔 */
+.gradient-handles {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.gradient-handles__line {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.gradient-handles__line line {
+  stroke: var(--color-white);
+  stroke-width: calc(1.5px / var(--view-scale, 1));
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.5));
+}
+
+.gradient-handles__point {
+  position: absolute;
+  width: calc(16px / var(--view-scale, 1));
+  height: calc(16px / var(--view-scale, 1));
+  border: calc(2px / var(--view-scale, 1)) solid var(--color-white);
+  border-radius: calc(3px / var(--view-scale, 1));
+  box-shadow: 0 0 0 calc(1px / var(--view-scale, 1)) rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gradient-handles__point:active {
+  cursor: grabbing;
+}

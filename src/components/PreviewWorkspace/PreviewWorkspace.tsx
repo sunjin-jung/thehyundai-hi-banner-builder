@@ -13,6 +13,8 @@ interface PreviewWorkspaceProps {
   onBackgroundPointerDown: () => void;
   /** 이미지 배율 표시 ("150%") — 변경 직후 잠깐 보였다 사라짐 */
   imageScaleIndicator: { value: number | null; visible: boolean };
+  /** 화면 표시 크기를 직접 지정 (여러 배너를 쌓을 때). 없으면 배너 1장 크기 */
+  contentSize?: { width: number; height: number };
 }
 
 /** 여백(px) — tokens.css의 --editor-stage-padding 과 같은 값 */
@@ -37,6 +39,7 @@ export default function PreviewWorkspace({
   onImageWheel,
   onBackgroundPointerDown,
   imageScaleIndicator,
+  contentSize,
 }: PreviewWorkspaceProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(1);
@@ -44,7 +47,8 @@ export default function PreviewWorkspace({
   const [workspaceZoom, setWorkspaceZoom] = useState<number | null>(null);
 
   // 화면 표시용 기본 크기 (실제 규격 × PREVIEW_SCALE) — Export 크기와는 별개
-  const { width: designWidth, height: designHeight } = getPreviewFrame(banner);
+  // 여러 배너를 쌓는 경우(띠 배너)는 바깥에서 전체 묶음 크기를 알려줌
+  const { width: designWidth, height: designHeight } = contentSize ?? getPreviewFrame(banner);
 
   // 실제로 화면에 적용되는 배율
   const viewScale = workspaceZoom ?? fitScale;
@@ -126,7 +130,7 @@ export default function PreviewWorkspace({
             className="preview-workspace__canvas"
             onPointerDown={(e) => {
               // 배너 바깥 빈 공간을 눌렀을 때만 (배너·조절점 클릭은 제외)
-              if (!(e.target as HTMLElement).closest('.banner-preview')) onBackgroundPointerDown();
+              if (!(e.target as HTMLElement).closest('.banner-preview, [data-preview-control]')) onBackgroundPointerDown();
             }}
           >
             {/* 화면에 보이는 크기 = 디자인 크기 × viewScale */}

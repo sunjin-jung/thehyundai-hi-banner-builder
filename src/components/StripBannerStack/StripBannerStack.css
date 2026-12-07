@@ -1,0 +1,28 @@
+/* 띠 배너 묶음 — 세로로 쌓기 */
+.strip-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* "+ 배너 추가" (Editor 전용) */
+.strip-stack__add {
+  width: 100%;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+  background: transparent;
+  border: 1px dashed var(--color-gray-200);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.strip-stack__add:hover {
+  color: var(--color-black);
+  background: var(--color-white);
+  border-color: var(--color-gray-400);
+}
+
+.strip-stack__limit {
+  color: var(--color-gray-400);
+  font-weight: var(--font-weight-regular);
+}

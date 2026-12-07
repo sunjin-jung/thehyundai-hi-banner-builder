@@ -1,0 +1,408 @@
+/*
+  색상 선택 창 (Figma: 폭 245, 헤더 42 / 탭 213×38 / 색상 영역 213×213 / 막대 169×20 / 입력칸 25 높이)
+  Control Panel 왼쪽에 떠서 보입니다.
+*/
+.color-picker {
+  position: fixed;
+  z-index: 50;
+  width: 245px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  background: var(--color-white);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.color-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 12px 0 16px;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  cursor: grab; /* 잡고 끌어서 창을 옮길 수 있음 */
+  user-select: none;
+  touch-action: none;
+}
+
+.color-picker__header:active {
+  cursor: grabbing;
+}
+
+.color-picker__close {
+  display: flex;
+  padding: 4px;
+  color: var(--color-gray-500);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.color-picker__close:hover {
+  background: var(--color-gray-30);
+}
+
+.color-picker__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+/* 채우기 / 그라데이션 탭 */
+.color-picker__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 5px 6px;
+  background: var(--color-gray-30);
+  border-radius: 8px;
+}
+
+.color-picker__tab {
+  flex: 1;
+  height: 27px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-400);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.color-picker__tab.is-active {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  background: var(--color-black);
+}
+
+/* 채도(가로)·명도(세로) 사각형 */
+.color-picker__sv {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.color-picker__sv-white,
+.color-picker__sv-black {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.color-picker__sv-white {
+  background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+}
+
+.color-picker__sv-black {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000);
+}
+
+.color-picker__thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.color-picker__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.color-picker__sliders-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* 현재 색 견본 (투명도 확인용 체크무늬 위) */
+.color-picker__preview,
+.color-picker__alpha {
+  background-color: #fff;
+  background-image: conic-gradient(#e5e5e5 25%, #fff 0 50%, #e5e5e5 0 75%, #fff 0);
+  background-size: 8px 8px;
+}
+
+.color-picker__preview {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.color-picker__preview span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.color-picker__sliders {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.color-picker__hue,
+.color-picker__alpha {
+  position: relative;
+  height: 14px;
+  margin: 3px 0;
+  border-radius: 7px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.color-picker__hue {
+  background: linear-gradient(90deg, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+}
+
+.color-picker__alpha-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+}
+
+.color-picker__slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--color-white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.color-picker__inputs {
+  display: flex;
+  gap: 8px;
+}
+
+.color-picker__hex {
+  flex: 1;
+}
+
+.color-picker__opacity {
+  width: 55px;
+}
+
+/* 공통 입력칸 (Figma: 높이 25, 12px, 회색 배경) */
+.color-field,
+.number-field {
+  height: 25px;
+  font-size: 12px;
+  color: var(--color-gray-800);
+  background: var(--color-gray-30);
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.color-field {
+  min-width: 0;
+  padding: 0 8px;
+  font-family: inherit;
+}
+
+.color-field:focus,
+.number-field:focus-within {
+  outline: none;
+  border-color: var(--color-edit-blue);
+}
+
+.number-field {
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 8px;
+}
+
+.number-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.number-field__suffix {
+  color: var(--color-gray-400);
+}
+
+/* ---------- 그라데이션 편집 (보내주신 Figma 화면 방식) ---------- */
+.gradient-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gradient-editor__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gradient-editor__type {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  border: 1px solid var(--color-gray-100);
+  border-radius: 6px;
+}
+
+.gradient-editor__tools {
+  display: flex;
+  gap: 2px;
+}
+
+.gradient-editor__tools button,
+.gradient-editor__stops-head button,
+.gradient-editor__remove {
+  display: flex;
+  padding: 4px;
+  color: var(--color-gray-700);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.gradient-editor__tools button:hover,
+.gradient-editor__stops-head button:hover,
+.gradient-editor__remove:hover:not(:disabled) {
+  background: var(--color-gray-30);
+}
+
+.gradient-editor__remove:disabled {
+  color: var(--color-gray-200);
+  cursor: default;
+}
+
+/* 막대 + 위쪽 색 지점 사각형 */
+.gradient-editor__bar-wrap {
+  position: relative;
+  margin: 18px 7px 0;
+}
+
+.gradient-editor__bar {
+  height: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #fff;
+  background-image: conic-gradient(#e5e5e5 25%, #fff 0 50%, #e5e5e5 0 75%, #fff 0);
+  background-size: 8px 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: copy;
+}
+
+.gradient-editor__bar-fill {
+  width: 100%;
+  height: 100%;
+}
+
+.gradient-editor__stop {
+  position: absolute;
+  top: -18px;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  background: var(--color-white);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.gradient-editor__stop span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+}
+
+.gradient-editor__stop.is-selected {
+  box-shadow: 0 0 0 2px var(--color-edit-blue);
+}
+
+.gradient-editor__stops-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.gradient-editor__stops {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -6px;
+  padding: 0;
+  list-style: none;
+}
+
+.gradient-editor__stop-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+
+.gradient-editor__stop-row.is-selected {
+  background: #eaf4ff;
+}
+
+.gradient-editor__pos {
+  width: 46px;
+  flex-shrink: 0;
+}
+
+.gradient-editor__color {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  background: var(--color-gray-30);
+  border-radius: 4px;
+}
+
+.gradient-editor__color .color-field {
+  flex: 1;
+  padding: 0 4px;
+  background: none;
+}
+
+.gradient-editor__alpha {
+  width: 46px;
+  flex-shrink: 0;
+}
+
+.color-picker__chip {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}

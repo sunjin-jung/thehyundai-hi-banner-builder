@@ -14,7 +14,8 @@
  * - 파일명 규칙: generateExportFilename() / sanitizeFilename()
  * - 여러 배너 일괄 Export: exportBannerImage()를 배너마다 호출
  */
-import type { BannerType, ImageTransform } from '../types/banner';
+import type { BannerFill, BannerType, ImageTransform } from '../types/banner';
+import { hasVisibleFill, paintFills } from './fillPaint';
 import { getImageRect } from './imageTransform';
 import { getBannerFrame } from './bannerFrame';
 
@@ -36,6 +37,10 @@ export const DEFAULT_EXPORT_SCALE = 1;
 export interface ExportOptions {
   format?: ExportFormat;
   scale?: number;
+  /** 배너가 여러 개일 때 파일명에 붙일 번호 (1, 2, 3) */
+  index?: number;
+  /** 색상(채우기·그라디언트) 레이어 — 이미지보다 아래에 그림 */
+  fills?: BannerFill[];
 }
 
 /** Export할 이미지 정보 (현재 선택된 배경 이미지) */
@@ -102,15 +107,18 @@ export function sanitizeFilename(name: string) {
 
 /**
  * 파일명 규칙: 배너명_가로x세로 + 확장자 (예: "세로 중앙 정렬 메인 배너_750x936.png")
+ * 배너가 여러 개면 번호를 붙임 (예: "배너_1단 띠 배너 롤링 타입_2_686x140.png")
  * 사이즈는 실제 Export된 이미지 크기. 같은 이름이 있으면 브라우저가 "(1)" 등을 붙여 저장합니다.
  */
 export function generateExportFilename(
   banner: Pick<BannerType, 'name'>,
   size: { width: number; height: number },
   format: ExportFormat = 'png',
+  index?: number,
 ) {
   const name = sanitizeFilename(banner.name) || 'banner';
-  return `${name}_${size.width}x${size.height}.${EXPORT_FORMATS[format].extension}`;
+  const number = index !== undefined ? `_${index}` : '';
+  return `${name}${number}_${size.width}x${size.height}.${EXPORT_FORMATS[format].extension}`;
 }
 
 /* ------------------------------------------------------------------
@@ -152,33 +160,40 @@ export async function exportBannerImage(
 ) {
   const format = options.format ?? 'png';
   const scale = options.scale ?? DEFAULT_EXPORT_SCALE;
-  if (!source?.src) throw new ExportError(EXPORT_ERRORS.noImage);
+  const fills = options.fills ?? [];
+  // 이미지도 보이는 색상도 없으면 만들 것이 없음
+  if (!source?.src && !hasVisibleFill(fills)) throw new ExportError(EXPORT_ERRORS.noImage);
 
-  const img = await loadImage(source.src);
-  const layout = calculateExportTransform(
-    banner,
-    { width: img.naturalWidth, height: img.naturalHeight, transform: source.transform },
-    scale,
-  );
-
+  const size = getExportSize(banner, scale);
   const canvas = document.createElement('canvas');
-  canvas.width = layout.canvasWidth;
-  canvas.height = layout.canvasHeight;
+  canvas.width = size.width;
+  canvas.height = size.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new ExportError(EXPORT_ERRORS.failed);
 
-  // JPG는 투명 영역이 없으므로 흰 배경 (PNG는 이미지가 항상 꽉 채우므로 영향 없음)
+  // JPG는 투명 영역이 없으므로 흰 배경
   if (format === 'jpg') {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  // Canvas 크기 = 배너 Frame → 바깥으로 나간 부분은 자동으로 잘림 (Crop)
-  ctx.drawImage(img, layout.drawX, layout.drawY, layout.drawWidth, layout.drawHeight);
+  // 1) 색상 레이어 (화면 Preview와 같은 함수)
+  paintFills(ctx, fills, canvas.width, canvas.height);
+
+  // 2) 배경 이미지 — Canvas 크기 = 배너 Frame → 바깥으로 나간 부분은 자동으로 잘림 (Crop)
+  if (source?.src) {
+    const img = await loadImage(source.src);
+    const layout = calculateExportTransform(
+      banner,
+      { width: img.naturalWidth, height: img.naturalHeight, transform: source.transform },
+      scale,
+    );
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, layout.drawX, layout.drawY, layout.drawWidth, layout.drawHeight);
+  }
 
   const blob = await canvasToBlob(canvas, format);
-  const filename = generateExportFilename(banner, { width: canvas.width, height: canvas.height }, format);
+  const filename = generateExportFilename(banner, { width: canvas.width, height: canvas.height }, format, options.index);
   return { blob, filename, width: canvas.width, height: canvas.height };
 }
 

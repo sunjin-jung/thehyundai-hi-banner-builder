@@ -11,3 +11,36 @@
   height: calc(100vh - var(--header-height));
   min-height: 560px; /* 아주 낮은 창에서는 페이지 전체가 스크롤 */
 }
+
+/* 배너 삭제 후 되돌리기 안내 — Preview 작업 공간 아래쪽 가운데 */
+.editor-toast {
+  position: fixed;
+  bottom: 32px;
+  left: calc((100vw - var(--editor-panel-width)) / 2);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px 10px 16px;
+  font-size: 14px;
+  color: var(--color-white);
+  background: rgba(0, 0, 0, 0.85);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  transform: translateX(-50%);
+}
+
+.editor-toast__action {
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: #6db8ff;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.editor-toast__action:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

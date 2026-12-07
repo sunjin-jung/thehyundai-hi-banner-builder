@@ -1,0 +1,12 @@
+/* 정방형 2열 묶음 + "+ 배너 추가" 버튼 */
+.square-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 흰 배경 모듈 (Figma 미리보기의 흰 영역) — 2열 그리드 */
+.square-grid__module {
+  display: grid;
+  align-items: start;
+  background: var(--color-white);
+}

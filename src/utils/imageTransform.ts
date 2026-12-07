@@ -9,6 +9,15 @@ import type { ImageTransform } from '../types/banner';
 
 export const MIN_IMAGE_SCALE = 1; // 1보다 작아지면 빈 영역이 생기므로 금지
 export const MAX_IMAGE_SCALE = 5;
+/** 색상 배경이 있을 때(자유 크기 모드)의 최소 배율 — 누끼 이미지를 작게 둘 수 있도록 */
+export const MIN_FREE_IMAGE_SCALE = 0.05;
+
+/**
+ * 이미지 배치 규칙
+ * - cover: 배너를 항상 빈틈없이 채움 (기본)
+ * - free : 색상 배경이 있는 배너 — 배너보다 작게 줄이고 원하는 위치에 둘 수 있음
+ */
+export type FitMode = 'cover' | 'free';
 
 export const DEFAULT_IMAGE_TRANSFORM: ImageTransform = { scale: 1, x: 0, y: 0 };
 
@@ -59,8 +68,19 @@ export function getImageRect(frame: Size, image: Size, t: ImageTransform): Rect 
   };
 }
 
-/** scale 최소/최대 제한 + 프레임에 빈 영역이 생기지 않도록 x/y 이동 범위 제한 */
-export function clampTransform(frame: Size, image: Size, t: ImageTransform): ImageTransform {
+/**
+ * scale 최소/최대 제한 + 이동 범위 제한
+ * - cover: 프레임에 빈 영역이 생기지 않도록
+ * - free : 이미지 중심이 배너 밖으로 나가지 않도록만
+ */
+export function clampTransform(frame: Size, image: Size, t: ImageTransform, mode: FitMode = 'cover'): ImageTransform {
+  if (mode === 'free') {
+    return {
+      scale: clamp(t.scale, MIN_FREE_IMAGE_SCALE, MAX_IMAGE_SCALE),
+      x: clamp(t.x, -frame.width / 2, frame.width / 2),
+      y: clamp(t.y, -frame.height / 2, frame.height / 2),
+    };
+  }
   const scale = clamp(t.scale, MIN_IMAGE_SCALE, MAX_IMAGE_SCALE);
   const base = getBaseSize(frame, image);
   const maxX = Math.max(0, (base.width * scale - frame.width) / 2);
@@ -69,13 +89,20 @@ export function clampTransform(frame: Size, image: Size, t: ImageTransform): Ima
 }
 
 /** 드래그 이동: 시작 transform에서 이동량만큼 옮김 */
-export function moveTransform(frame: Size, image: Size, start: ImageTransform, dx: number, dy: number) {
-  return clampTransform(frame, image, { ...start, x: start.x + dx, y: start.y + dy });
+export function moveTransform(
+  frame: Size,
+  image: Size,
+  start: ImageTransform,
+  dx: number,
+  dy: number,
+  mode: FitMode = 'cover',
+) {
+  return clampTransform(frame, image, { ...start, x: start.x + dx, y: start.y + dy }, mode);
 }
 
 /** 확대/축소: 이미지 중심을 유지한 채 scale만 변경 (마우스 휠) */
-export function zoomTransform(frame: Size, image: Size, t: ImageTransform, factor: number) {
-  return clampTransform(frame, image, { ...t, scale: t.scale * factor });
+export function zoomTransform(frame: Size, image: Size, t: ImageTransform, factor: number, mode: FitMode = 'cover') {
+  return clampTransform(frame, image, { ...t, scale: t.scale * factor }, mode);
 }
 
 /**
@@ -91,6 +118,7 @@ export function resizeTransform(
   handle: ResizeHandle,
   pointer: { x: number; y: number },
   fromCenter = false,
+  mode: FitMode = 'cover',
 ): ImageTransform {
   const base = getBaseSize(frame, image);
   const rect = getImageRect(frame, image, start);
@@ -111,7 +139,8 @@ export function resizeTransform(
   else if (handle.dx !== 0) newWidth = widthFromX;
   else newWidth = widthFromY;
 
-  const scale = clamp(newWidth / base.width, MIN_IMAGE_SCALE, MAX_IMAGE_SCALE);
+  const minScale = mode === 'free' ? MIN_FREE_IMAGE_SCALE : MIN_IMAGE_SCALE;
+  const scale = clamp(newWidth / base.width, minScale, MAX_IMAGE_SCALE);
   const width = base.width * scale;
   const height = base.height * scale;
 
@@ -120,9 +149,31 @@ export function resizeTransform(
   const newCenterY = fromCenter ? centerY : anchorY + (handle.dy * height) / 2;
 
   // 빈 영역이 생기지 않도록 마지막에 범위 제한 (최소 scale 규칙 유지)
-  return clampTransform(frame, image, {
-    scale,
-    x: newCenterX - frame.width / 2,
-    y: newCenterY - frame.height / 2,
-  });
+  return clampTransform(
+    frame,
+    image,
+    {
+      scale,
+      x: newCenterX - frame.width / 2,
+      y: newCenterY - frame.height / 2,
+    },
+    mode,
+  );
+}
+
+/** 아직 한 번도 조정하지 않은 이미지인지 (scale 1, 가운데) */
+export const isUntouchedTransform = (t: ImageTransform) => t.scale === 1 && t.x === 0 && t.y === 0;
+
+/**
+ * 색상 배경 위(자유 크기 모드)에 이미지를 처음 놓을 때의 위치·크기.
+ * Figma 띠 배너 기준: 50×50(화면) = 100×100(실제) 상자 안에 비율 유지로 맞추고,
+ * 배너 오른쪽에서 28px(화면 14px) 안쪽, 세로 가운데에 둠.
+ */
+export function getFreeDefaultTransform(frame: Size, image: Size, box = 100, rightMargin = 28): ImageTransform {
+  const base = getBaseSize(frame, image);
+  const fit = Math.min(box / image.width, box / image.height); // 상자 안에 비율 유지
+  const width = image.width * fit;
+  const scale = width / base.width;
+  const centerX = frame.width - rightMargin - width / 2;
+  return clampTransform(frame, image, { scale, x: centerX - frame.width / 2, y: 0 }, 'free');
 }

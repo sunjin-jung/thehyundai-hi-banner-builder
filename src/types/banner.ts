@@ -2,7 +2,7 @@
  * Editor에서 어떤 배너 레이아웃으로 그릴지 구분하는 값.
  * 새 레이아웃을 만들면 여기에 이름을 추가하고 BannerPreview에서 분기합니다.
  */
-export type BannerLayout = 'main-vertical-center' | 'list' | 'one-banner-two-product';
+export type BannerLayout = 'main-vertical-center' | 'strip-rolling' | 'square-grid' | 'one-banner-two-product';
 
 /**
  * 배너 유형 하나를 설명하는 데이터 모양.
@@ -139,9 +139,70 @@ export interface ContentStackConfig {
 /** 배너 Template 1개의 규칙 모음 */
 export interface BannerTemplate {
   contentStack: ContentStackConfig;
-  textConfig: Record<TextFieldKey, TextFieldConfig>;
+  /** 이 Template에서 쓰는 텍스트 필드만 정의 (예: 띠 배너는 mainTitle만) */
+  textConfig: Partial<Record<TextFieldKey, TextFieldConfig>>;
   /** 뱃지 높이 (가로는 Stack 안에서 가운데 정렬) */
   badge: { height: number };
   /** 이미지 후보 최대 개수 (없으면 제한 없음) */
   maxImages?: number;
+  /** 한 화면에서 만들 수 있는 배너 개수 (없으면 1) — 띠 배너 3, 정방형 2열 8 */
+  maxBanners?: number;
+  /** 처음 화면에 열 때 배너 개수 (없으면 1) — 정방형 2열은 Figma처럼 4 */
+  initialBanners?: number;
+  /** 색상(채우기·그라디언트) 기능 사용 여부 */
+  supportsFill?: boolean;
+}
+
+/* ------------------------------------------------------------------
+ * 색상 (채우기 · 그라디언트)
+ * ------------------------------------------------------------------ */
+
+/** 색 1개: r,g,b 0~255, a 0~1 */
+export interface RGBA {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
+/** 그라디언트 색 지점 — position 0(시작) ~ 1(끝) */
+export interface GradientStop {
+  id: string;
+  position: number;
+  color: RGBA;
+}
+
+/**
+ * 배너 색상 레이어 1개.
+ * - solid: 한 가지 색으로 채우기
+ * - gradient: 선형 그라디언트 (start→end 방향, 좌표는 배너 크기 기준 0~1)
+ */
+export interface BannerFill {
+  id: string;
+  type: 'solid' | 'gradient';
+  /** 눈 아이콘으로 켜고 끄기 (값은 유지) */
+  visible: boolean;
+  /** 채우기 색 (투명도 = color.a) */
+  color: RGBA;
+  /** 그라디언트 레이어 전체 투명도 0~1 (각 stop의 투명도와 별개) */
+  opacity: number;
+  gradient: {
+    stops: GradientStop[];
+    start: { x: number; y: number };
+    end: { x: number; y: number };
+  };
+}
+
+/* ------------------------------------------------------------------
+ * 배너 칸 — 한 화면에 여러 배너(띠 배너 최대 3개)를 만들 때 각 배너의 데이터
+ * ------------------------------------------------------------------ */
+export interface BannerSlot {
+  id: string;
+  /** 이 배너의 이미지 후보 목록 */
+  images: UploadedImage[];
+  selectedImageId: string | null;
+  /** 이 배너의 문구 */
+  content: BannerContent;
+  /** 이 배너의 색상 레이어 (아래 → 위 순서로 그림) */
+  fills: BannerFill[];
 }

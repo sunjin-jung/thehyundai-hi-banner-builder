@@ -5,6 +5,7 @@ import {
   getImageRect,
   moveTransform,
   resizeTransform,
+  type FitMode,
   type ResizeHandle,
   type Size,
 } from '../../utils/imageTransform';
@@ -20,6 +21,8 @@ interface ImageTransformBoxProps {
   image: Size;
   transform: ImageTransform;
   onChange: (next: ImageTransform, kind: TransformChangeKind) => void;
+  /** 이미지 배치 규칙 (색상 배경이 있으면 free) */
+  mode?: FitMode;
 }
 
 /** 드래그 중인 동작 정보 (마우스를 떼면 비움) */
@@ -38,7 +41,7 @@ interface DragSession {
  * - 조절점 드래그: 비율 유지 크기 변경 (반대쪽 고정)
  * - 조절점 + Alt/Option 드래그: 이미지 중심 고정, 대칭 크기 변경
  */
-export default function ImageTransformBox({ frame, image, transform, onChange }: ImageTransformBoxProps) {
+export default function ImageTransformBox({ frame, image, transform, onChange, mode = 'cover' }: ImageTransformBoxProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef<DragSession | null>(null);
   // 화면에 그릴 때만 표시 크기로 변환
@@ -74,7 +77,7 @@ export default function ImageTransformBox({ frame, image, transform, onChange }:
     if (session.kind === 'move') {
       const dx = point.x - session.startPointer.x;
       const dy = point.y - session.startPointer.y;
-      onChange(moveTransform(frame, image, session.startTransform, dx, dy), 'move');
+      onChange(moveTransform(frame, image, session.startTransform, dx, dy, mode), 'move');
     } else if (session.handle) {
       // 드래그 도중 Alt/Option을 누르거나 떼면: 지금 상태·마우스 위치를 새 시작점으로 삼아 모드 전환
       // → 기준점만 바뀌고 현재 크기·위치에서 이어지므로 이미지가 튀지 않음
@@ -91,7 +94,7 @@ export default function ImageTransformBox({ frame, image, transform, onChange }:
         y: startRect.top + ((session.handle.dy + 1) / 2) * startRect.height + (point.y - session.startPointer.y),
       };
       onChange(
-        resizeTransform(frame, image, session.startTransform, session.handle, handlePoint, session.fromCenter),
+        resizeTransform(frame, image, session.startTransform, session.handle, handlePoint, session.fromCenter, mode),
         'resize',
       );
     }

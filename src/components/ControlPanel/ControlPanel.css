@@ -174,3 +174,12 @@
   margin-top: -8px;
   white-space: pre-line;
 }
+
+/* 배너를 선택하지 않았을 때 안내 (Figma: 가운데 정렬 회색 문구) */
+.image-list__select-hint {
+  padding: 12px 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--color-gray-400);
+}
