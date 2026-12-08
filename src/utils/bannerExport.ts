@@ -107,7 +107,7 @@ export function sanitizeFilename(name: string) {
 
 /**
  * 파일명 규칙: 배너명_가로x세로 + 확장자 (예: "세로 중앙 정렬 메인 배너_750x936.png")
- * 배너가 여러 개면 번호를 붙임 (예: "배너_1단 띠 배너 롤링 타입_2_686x140.png")
+ * 배너가 여러 개면 번호를 붙임 (예: "배너 1단 띠 배너 롤링 타입_2_686x140.png")
  * 사이즈는 실제 Export된 이미지 크기. 같은 이름이 있으면 브라우저가 "(1)" 등을 붙여 저장합니다.
  */
 export function generateExportFilename(

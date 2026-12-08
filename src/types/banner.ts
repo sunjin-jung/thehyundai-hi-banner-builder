@@ -63,6 +63,8 @@ export interface UploadedImage {
   /** 원본 이미지 크기 (불러온 뒤 채워짐) — 비율 계산에 사용 */
   naturalWidth?: number;
   naturalHeight?: number;
+  /** PNG 파일인지 — 투명 배경 누끼 이미지일 수 있어 배너보다 작게 줄일 수 있게 함 */
+  isPng?: boolean;
   /** 이 이미지의 위치·크기 */
   transform: ImageTransform;
 }
@@ -149,6 +151,8 @@ export interface BannerTemplate {
   maxBanners?: number;
   /** 처음 화면에 열 때 배너 개수 (없으면 1) — 정방형 2열은 Figma처럼 4 */
   initialBanners?: number;
+  /** 뱃지가 타이틀 왼쪽에 나란히 붙는지 (띠·정방형) — 켜면 타이틀 폭이 그만큼 줄어듦 */
+  badgeInline?: boolean;
   /** 색상(채우기·그라디언트) 기능 사용 여부 */
   supportsFill?: boolean;
 }

@@ -29,10 +29,14 @@ interface ControlPanelProps {
   hasExportImage: boolean;
   /** 배너가 여러 개인데 아무것도 선택하지 않았을 때 "업로드된 이미지" 자리에 보일 안내 */
   selectionMessage?: string | null;
-  /** "색상" 섹션 (색상을 쓰는 배너만) */
+  /** "텍스트" 섹션 (타이틀 입력칸) */
+  textSection?: ReactNode;
+  /** "배경 색상" 섹션 (색상을 쓰는 배너만) */
   colorSection?: ReactNode;
   /** Export 사이즈 옆에 붙일 설명 (예: "× 3장") */
   exportNote?: string;
+  /** 편집 내용을 모두 지우고 처음 상태로 */
+  onReset?: () => void;
 }
 
 /**
@@ -58,8 +62,10 @@ export default function ControlPanel({
   exportError,
   hasExportImage,
   selectionMessage,
+  textSection,
   colorSection,
   exportNote,
+  onReset,
 }: ControlPanelProps) {
   const isReady = banner.isEditorReady;
 
@@ -68,6 +74,11 @@ export default function ControlPanel({
       <div className="control-panel__top">
         <div className="control-panel__bar">
           <h2 className="control-panel__title">배너 구성</h2>
+          {isReady && onReset && (
+            <button type="button" className="control-panel__reset" onClick={onReset}>
+              처음 상태로
+            </button>
+          )}
         </div>
 
         <div className="control-panel__body">
@@ -106,7 +117,15 @@ export default function ControlPanel({
 
           <hr className="control-panel__divider" />
 
-          {/* 색상 (띠 배너 등 색상을 쓰는 배너만) */}
+          {/* 텍스트 (타이틀 입력칸) */}
+          {textSection && (
+            <>
+              {textSection}
+              <hr className="control-panel__divider" />
+            </>
+          )}
+
+          {/* 배경 색상 (띠 배너 등 색상을 쓰는 배너만) */}
           {colorSection && (
             <>
               {colorSection}
@@ -159,7 +178,11 @@ export default function ControlPanel({
           {isExporting ? '이미지 생성 중...' : '이미지 다운로드'}
         </button>
         {isReady && !hasExportImage && <FieldMessage tone="info">먼저 이미지를 추가해 주세요.</FieldMessage>}
+        {/* 저장 이미지에는 텍스트가 들어가지 않으므로, 텍스트 줄 수 초과와 관계없이 다운로드 가능 */}
         {isReady && hasExportImage && exportError && <FieldMessage tone="error">{exportError}</FieldMessage>}
+        {isReady && hasExportImage && !exportError && (
+          <FieldMessage tone="info">텍스트·뱃지는 빼고 이미지만 저장돼요.</FieldMessage>
+        )}
       </div>
     </aside>
   );

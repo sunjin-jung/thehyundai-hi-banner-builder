@@ -30,6 +30,24 @@
   flex-shrink: 0;
 }
 
+/* "처음 상태로" — 제목 줄 오른쪽 */
+.control-panel__reset {
+  margin-left: auto;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-600);
+  background: none;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.control-panel__reset:hover {
+  color: var(--color-black);
+  border-color: var(--color-gray-400);
+}
+
 .control-panel__title {
   font-size: 24px;
   font-weight: var(--font-weight-semibold);

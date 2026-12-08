@@ -9,27 +9,26 @@
 import type { BannerType } from '../types/banner';
 
 import mainVerticalCenter from '../assets/banners/main-vertical-center.png';
-import list04 from '../assets/banners/list-04.png';
+import squareGrid from '../assets/banners/square-grid.png';
 import oneBannerTwoProduct from '../assets/banners/one-banner-two-product.png';
 import stripRolling from '../assets/banners/strip-rolling.png';
 
-/** 세로 중앙 정렬 메인 배너 — 여러 카드에서 같이 쓰는 기본값 */
-const mainVerticalCenterBase = {
-  name: '세로 중앙 정렬 메인 배너',
-  width: 750,
-  height: 936,
-  description: '이미지 하단 중앙에 타이틀이 올라가는 메인 배너',
-  moduleCode: 'CO_BN_CD_02',
-  moduleNumber: 7,
-  previewImage: mainVerticalCenter,
-  layout: 'main-vertical-center',
-} satisfies Omit<BannerType, 'id' | 'isEditorReady'>;
-
 export const bannerTypes: BannerType[] = [
-  { id: 'main-vertical-center-01', ...mainVerticalCenterBase, isEditorReady: true },
+  {
+    id: 'main-vertical-center-01',
+    name: '세로 중앙 정렬 메인 배너',
+    width: 750,
+    height: 936,
+    description: '이미지 하단 중앙에 타이틀이 올라가는 메인 배너',
+    moduleCode: 'CO_BN_CD_02',
+    moduleNumber: 7,
+    previewImage: mainVerticalCenter,
+    layout: 'main-vertical-center',
+    isEditorReady: true,
+  },
   {
     id: 'strip-rolling-44',
-    name: '배너_1단 띠 배너 롤링 타입',
+    name: '배너 1단 띠 배너 롤링 타입',
     width: 686,
     height: 140,
     description: '한 줄 타이틀 띠 배너. 최대 3개까지 쌓아서 만들고, 색상(채우기·그라디언트)을 넣을 수 있어요.',
@@ -47,7 +46,7 @@ export const bannerTypes: BannerType[] = [
     description: '정사각형 이미지 + 한 줄 타이틀을 2열로 배치. 1~8개까지 만들 수 있어요.',
     moduleCode: 'CO_BN_CD_02',
     moduleNumber: 8,
-    previewImage: list04,
+    previewImage: squareGrid,
     layout: 'square-grid',
     isEditorReady: true,
   },
@@ -63,10 +62,4 @@ export const bannerTypes: BannerType[] = [
     layout: 'one-banner-two-product',
     isEditorReady: false,
   },
-  // 아래는 Figma 2~3번째 줄과 같은 더미 카드 (Editor 준비 중)
-  ...Array.from({ length: 8 }, (_, i) => ({
-    id: `main-vertical-center-dummy-${i + 1}`,
-    ...mainVerticalCenterBase,
-    isEditorReady: false,
-  })),
 ];

@@ -34,7 +34,7 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
         letterSpacing: -0.25,
         color: '#ffffff',
         textAlign: 'center',
-        placeholder: '메인 타이틀을 입력해주세요',
+        placeholder: '배너 메인 타이틀은 최대 2줄까지 노출\n여기 입력해주세요',
       },
       subtitle: {
         label: '서브 타이틀',
@@ -46,12 +46,12 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
         color: '#ffffff',
         opacity: 0.8,
         textAlign: 'center',
-        placeholder: '서브 타이틀을 입력해주세요',
+        placeholder: '배너 서브 타이틀은 최대 2줄까지 노출\n여기 입력해주세요',
       },
     },
   },
 
-  /* Figma: Banner_Ads_02 (배너_1단 띠 배너 롤링 타입, 686×140 → 화면 343×70) */
+  /* Figma: Banner_Ads_02 (배너 1단 띠 배너 롤링 타입, 686×140 → 화면 343×70) */
   'strip-rolling': {
     // 한 줄 타이틀: 왼쪽 16, 폭 311, 위아래 가운데 (아래 여백 26 = (70 - 18) / 2)
     contentStack: {
@@ -64,6 +64,7 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
     badge: { height: 16 },
     maxImages: 10,
     maxBanners: 3,
+    badgeInline: true,
     supportsFill: true,
     textConfig: {
       mainTitle: {
@@ -75,7 +76,7 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
         letterSpacing: -0.25,
         color: '#ffffff',
         textAlign: 'left',
-        placeholder: '타이틀을 입력해주세요',
+        placeholder: '갓 출시된 주방 신상템 만나보기',
       },
     },
   },
@@ -94,6 +95,7 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
     badge: { height: 16 },
     maxImages: 10,
     maxBanners: 8,
+    badgeInline: true,
     initialBanners: 4,
     textConfig: {
       mainTitle: {
@@ -105,7 +107,7 @@ export const bannerTemplates: Partial<Record<BannerLayout, BannerTemplate>> = {
         letterSpacing: -0.2,
         color: '#000000',
         textAlign: 'left',
-        placeholder: '타이틀을 입력해주세요',
+        placeholder: '배너 타이틀',
       },
     },
   },

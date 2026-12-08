@@ -49,6 +49,12 @@
   color: var(--color-black);
 }
 
+/* 모듈 코드 · 번호 (같은 이름의 배너를 구분) */
+.banner-card__module {
+  font-size: 13px;
+  color: var(--color-gray-400);
+}
+
 .banner-card__size {
   font-size: 16px;
   font-weight: var(--font-weight-regular);
@@ -60,6 +66,7 @@
   이미지는 비율을 유지한 채 이 영역 안에 맞춰집니다(contain).
 */
 .banner-card__preview {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -74,4 +81,32 @@
   width: auto;
   height: 100%;
   object-fit: contain;
+}
+
+/* "편집 중" — 이어서 편집할 내용이 있는 배너 (미리보기 왼쪽 위, 상태 표시) */
+.banner-card__badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  color: var(--color-white);
+  background: var(--color-edit-blue);
+  border-radius: 999px;
+}
+
+/* 앞에 작은 점: 진행 중인 상태 */
+.banner-card__badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
 }

@@ -18,7 +18,7 @@ interface EditableTextFrameProps {
  * 배너 위 텍스트 1개 (contentStack 안의 한 칸).
  * - 폰트·줄간격·정렬은 Template config로 고정, 폭은 Stack 폭을 따름
  * - 높이 = 실제 표시 줄 수 × lineHeight (최대 maxLines줄) → 줄 수에 따라 Stack이 위아래로 움직임
- * - 평소: 허용 줄 수까지만 보여주고 넘치면 끝을 "…"로 표시 (CSS로만 자름 → 원문은 그대로)
+ * - 평소: 허용 줄 수 안이면 그대로, 넘치면 숨기지 않고 모든 줄 + 빨간 테두리로 표시 (원문은 그대로)
  * - 클릭: 같은 자리에서 바로 편집 (전체 원문이 보임)
  * - 한 줄 텍스트(maxLines 1): 한 줄을 넘는 입력은 받지 않음 (Enter 줄바꿈도 막음)
  */
@@ -33,8 +33,9 @@ export default function EditableTextFrame({
 }: EditableTextFrameProps) {
   const frameStyle: CSSProperties = { opacity: config.opacity };
   const textStyle = getTextStyle(config);
-  // 편집 중에도 최대 줄 수 높이까지만 차지 (넘치는 부분은 입력창 안에서 스크롤)
+  // 한 줄 텍스트는 한 줄 높이까지만 (그 이상 입력은 막음). 여러 줄 텍스트는 넘쳐도 모든 줄을 보여줌
   const maxHeight = config.maxLines * config.lineHeight;
+  const isSingleLine = config.maxLines === 1;
 
   return (
     <div
@@ -53,17 +54,18 @@ export default function EditableTextFrame({
       {isEditing ? (
         <TextInput
           // 한 줄 텍스트는 끝의 띄어쓰기도 자리를 차지하게 (break-spaces) → 공백도 한 줄을 넘으면 막힘
-          style={{ ...textStyle, maxHeight, ...(config.maxLines === 1 && { whiteSpace: 'break-spaces' }) }}
+          style={{ ...textStyle, ...(isSingleLine && { maxHeight, whiteSpace: 'break-spaces' }) }}
           initialValue={value}
           placeholder={config.placeholder}
           label={config.label}
           // 한 줄 텍스트는 한 줄 높이를 넘으면 더 입력되지 않음
-          limitHeight={config.maxLines === 1 ? maxHeight : undefined}
+          limitHeight={isSingleLine ? maxHeight : undefined}
           onChange={onChange}
           onEndEdit={onEndEdit}
         />
       ) : value ? (
-        <div className="text-frame__text" style={{ ...textStyle, WebkitLineClamp: config.maxLines }}>
+        // 줄 수를 넘으면 자르지 않고 전부 보여줌 (빨간 테두리로 초과 표시)
+        <div className="text-frame__text" style={{ ...textStyle, WebkitLineClamp: isOverflow ? 'none' : config.maxLines }}>
           {value}
         </div>
       ) : (

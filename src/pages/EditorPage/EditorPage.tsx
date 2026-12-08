@@ -23,7 +23,8 @@ import { IMPORT_ERRORS, ImageImportError, imageFromFile, releaseImage } from '..
 import { EXPORT_ERRORS, ExportError, downloadBlob, exportBannerImage } from '../../utils/bannerExport';
 import { createFill, hasVisibleFill } from '../../utils/fillPaint';
 import { useTransientValue } from '../../hooks/useTransientValue';
-import { getTextFields, useTextOverflow } from '../../hooks/useTextOverflow';
+import { getTextFields, getTextWidth, useTextOverflow } from '../../hooks/useTextOverflow';
+import { clearDraft, getDraft, getDraftSignature, saveDraft } from '../../utils/editorDraft';
 import PreviewWorkspace from '../../components/PreviewWorkspace/PreviewWorkspace';
 import BannerPreview from '../../components/BannerPreview/BannerPreview';
 import StripBanner from '../../components/StripBanner/StripBanner';
@@ -33,6 +34,7 @@ import SquareBannerGrid, { getSquareGridSize } from '../../components/SquareBann
 import ControlPanel from '../../components/ControlPanel/ControlPanel';
 import ColorSection from '../../components/ColorSection/ColorSection';
 import ColorPicker from '../../components/ColorPicker/ColorPicker';
+import TextSection from '../../components/TextSection/TextSection';
 import type { TransformChangeKind } from '../../components/ImageTransformBox/ImageTransformBox';
 import './EditorPage.css';
 
@@ -40,13 +42,23 @@ interface EditorPageProps {
   banner: BannerType;
 }
 
+/** 배너가 1개인 유형은 항상 첫 배너의 문구를 패널에 보여줌 */
+const mainSlotForText = (slots: BannerSlot[]) => slots[0];
+
 const newSlotId = () => `slot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const NO_OVERFLOW = { mainTitle: false, subtitle: false };
+const NOTICE_MS = 3000;
 const SELECT_BANNER_MESSAGE = '배너 하나를 선택해주세요';
 
-/** 색상이 보이는 배너는 이미지를 자유 크기로, 아니면 꽉 채우기 */
-const getFitMode = (slot: BannerSlot | undefined, supportsFill: boolean): FitMode =>
-  supportsFill && slot && hasVisibleFill(slot.fills) ? 'free' : 'cover';
+/**
+ * 이미지 배치 규칙 (색상을 넣을 수 있는 띠 배너만 해당)
+ * - 색상이 보이거나, PNG 이미지면 → 자유 크기 (배너보다 작게 줄일 수 있음)
+ * - 그 외 → 배너 꽉 채우기
+ */
+const getFitMode = (slot: BannerSlot | undefined, image: UploadedImage | undefined, supportsFill: boolean): FitMode =>
+  supportsFill && slot && (hasVisibleFill(slot.fills) || image?.isPng) ? 'free' : 'cover';
+
+const getSelectedImage = (slot: BannerSlot) => slot.images.find((image) => image.id === slot.selectedImageId);
 
 /**
  * 배너 제작 화면.
@@ -69,9 +81,9 @@ export default function EditorPage({ banner }: EditorPageProps) {
   const isMulti = Boolean(template) && maxBanners > 1;
   const supportsFill = Boolean(template?.supportsFill);
 
-  // ---------- Editor State ----------
-  const [slots, setSlots] = useState<BannerSlot[]>(() =>
-    // 처음 배너 개수: Template의 initialBanners (정방형 2열은 Figma처럼 4개), 없으면 1개
+  // ---------- 처음 상태 ----------
+  /** 처음 배너 목록: Template의 initialBanners (정방형 2열은 Figma처럼 4개), 없으면 1개 */
+  const createInitialSlots = (): BannerSlot[] =>
     Array.from({ length: template?.initialBanners ?? 1 }, () => {
       // 여러 장 만드는 배너는 배너마다 샘플 이미지 / 준비 중인 배너는 업로드된 이미지 없이 시작
       const images = isMulti ? createSlotSampleImages(banner.layout) : banner.isEditorReady ? sampleUploadedImages : [];
@@ -82,10 +94,16 @@ export default function EditorPage({ banner }: EditorPageProps) {
         content: getDefaultContent(banner.layout),
         fills: [],
       };
-    }),
-  );
+    });
   // 초기값: 텍스트 ON, 뱃지는 세로 메인 배너만 ON (Figma 미리보기 화면 기준). Dim은 showText를 따라감
-  const [visibility, setVisibility] = useState<BannerVisibility>({ showText: true, showBadge: !isMulti });
+  const initialVisibility: BannerVisibility = { showText: true, showBadge: !isMulti };
+  // "처음 상태와 같은지" 비교 기준 (편집 중 표시·새로고침 경고용)
+  const [initialSignature] = useState(() => getDraftSignature(createInitialSlots(), initialVisibility));
+
+  // ---------- Editor State ----------
+  // 같은 배너를 다시 열면 이전 편집 내용(이 탭에서 보관 중인 것)으로 시작
+  const [slots, setSlots] = useState<BannerSlot[]>(() => getDraft(banner.id)?.slots ?? createInitialSlots());
+  const [visibility, setVisibility] = useState<BannerVisibility>(() => getDraft(banner.id)?.visibility ?? initialVisibility);
 
   // ---------- View State ----------
   const [activeSlotId, setActiveSlotId] = useState<string | null>(() => slots[0].id);
@@ -96,13 +114,26 @@ export default function EditorPage({ banner }: EditorPageProps) {
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const exportingRef = useRef(false); // 연속 클릭 즉시 잠금
+  // 잠깐 떠오르는 안내 (예: 다운로드 완료)
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimerRef = useRef<number>();
+  const showNotice = (message: string) => {
+    window.clearTimeout(noticeTimerRef.current);
+    setNotice(message);
+    noticeTimerRef.current = window.setTimeout(() => setNotice(null), NOTICE_MS);
+  };
   // 색상 선택 창
   const [picker, setPicker] = useState<{ fillId: string; top: number; right: number } | null>(null);
   // 색상 창을 끌어서 옮긴 위치 (한 번 옮기면 다른 색상을 열어도 그 자리에 뜸)
   const [pickerDragPos, setPickerDragPos] = useState<{ top: number; left: number } | null>(null);
 
-  // ---------- Validation (실제 렌더링 기준 overflow) ----------
-  const overflows = useTextOverflow(template, slots.map((slot) => slot.content));
+  // ---------- Validation (실제 렌더링 기준 줄 수·초과 여부) ----------
+  const textLayouts = useTextOverflow(
+    template,
+    slots.map((slot) => slot.content),
+    visibility.showBadge,
+  );
+  const overflows = textLayouts.map((layout) => layout.overflow);
 
   // 이미지 계산은 항상 실제 배너 규격(Banner Config) 기준
   const frame = getBannerFrame(banner);
@@ -138,14 +169,28 @@ export default function EditorPage({ banner }: EditorPageProps) {
     );
   }, [slots, updateSlot]);
 
-  // 화면을 떠날 때 업로드 이미지 메모리 정리 + 진행 중인 작업 결과 무시
+  // 편집 내용을 바뀔 때마다 보관 → 목록에 나갔다 와도 그대로 이어서 작업
+  const isDirtyRef = useRef(false);
+  useEffect(() => {
+    const isDirty = getDraftSignature(slots, visibility) !== initialSignature;
+    isDirtyRef.current = isDirty;
+    saveDraft(banner.id, { slots, visibility, isDirty });
+  }, [slots, visibility, banner.id, initialSignature]);
+
+  // 화면을 떠날 때: 진행 중인 작업 결과 무시.
+  // 바뀐 내용이 없으면 보관함에서 지우고 업로드 이미지 메모리 정리 (바뀐 내용이 있으면 다시 쓸 수 있게 그대로 둠)
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      slotsRef.current.forEach((slot) => slot.images.forEach(releaseImage));
+      window.clearTimeout(noticeTimerRef.current);
+      if (!isDirtyRef.current) {
+        clearDraft(banner.id);
+        slotsRef.current.forEach((slot) => slot.images.forEach(releaseImage));
+      }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 업로드 영역 밖에 파일을 떨어뜨려도 브라우저가 파일을 열어 화면을 벗어나지 않도록
@@ -200,7 +245,7 @@ export default function EditorPage({ banner }: EditorPageProps) {
     if (!slot || !current?.naturalWidth || !current.naturalHeight) return false;
 
     const imageSize = { width: current.naturalWidth, height: current.naturalHeight };
-    const next = zoomTransform(frame, imageSize, current.transform, factor, getFitMode(slot, supportsFill));
+    const next = zoomTransform(frame, imageSize, current.transform, factor, getFitMode(slot, current, supportsFill));
     updateSlot(slot.id, (s) => ({
       ...s,
       images: s.images.map((item) => (item.id === current.id ? { ...item, transform: next } : item)),
@@ -215,7 +260,7 @@ export default function EditorPage({ banner }: EditorPageProps) {
    * Figma처럼 오른쪽에 50×50(화면 기준) 크기로 놓음
    */
   const placeForFill = (slot: BannerSlot, image: UploadedImage): UploadedImage =>
-    getFitMode(slot, supportsFill) === 'free' &&
+    getFitMode(slot, image, supportsFill) === 'free' &&
     isUntouchedTransform(image.transform) &&
     image.naturalWidth &&
     image.naturalHeight
@@ -328,7 +373,7 @@ export default function EditorPage({ banner }: EditorPageProps) {
   // ---------- 색상 (채우기·그라디언트) ----------
   /**
    * 색상 레이어 목록을 바꿈.
-   * 보이는 색상이 하나도 없게 되면 이미지를 다시 "배너 꽉 채우기" 규칙으로 맞춤 (빈 영역 방지)
+   * 보이는 색상이 하나도 없게 되면 이미지를 다시 "배너 꽉 채우기" 규칙으로 맞춤 (빈 영역 방지, PNG는 그대로 둠)
    */
   const setFills = (slotId: string, update: (fills: BannerFill[]) => BannerFill[]) => {
     updateSlot(slotId, (slot) => {
@@ -336,7 +381,7 @@ export default function EditorPage({ banner }: EditorPageProps) {
       const images = hasVisibleFill(fills)
         ? slot.images
         : slot.images.map((image) =>
-            image.naturalWidth && image.naturalHeight
+            image.naturalWidth && image.naturalHeight && !image.isPng
               ? {
                   ...image,
                   transform: clampTransform(frame, { width: image.naturalWidth, height: image.naturalHeight }, image.transform, 'cover'),
@@ -462,6 +507,7 @@ export default function EditorPage({ banner }: EditorPageProps) {
     setIsExporting(true);
     try {
       const many = slots.length > 1;
+      const saved: string[] = [];
       for (const [order, slot] of slots.entries()) {
         if (!isExportable(slot)) continue;
         const image = slot.images.find((item) => item.id === slot.selectedImageId);
@@ -471,8 +517,13 @@ export default function EditorPage({ banner }: EditorPageProps) {
           { fills: supportsFill ? slot.fills : [], index: many ? order + 1 : undefined },
         );
         downloadBlob(result.blob, result.filename);
+        saved.push(result.filename);
         // 여러 파일을 연달아 받을 때 브라우저가 놓치지 않도록 약간 간격
         if (many) await new Promise((r) => setTimeout(r, 400));
+      }
+      // 완료 알림: 1개면 파일명, 여러 개면 개수
+      if (mountedRef.current && saved.length) {
+        showNotice(`다운로드 완료 · ${saved.length === 1 ? saved[0] : `파일 ${saved.length}개`}`);
       }
     } catch (error) {
       if (mountedRef.current) setExportError(error instanceof ExportError ? error.message : EXPORT_ERRORS.failed);
@@ -481,6 +532,23 @@ export default function EditorPage({ banner }: EditorPageProps) {
       if (mountedRef.current) setIsExporting(false);
     }
   };
+
+  // ---------- 처음 상태로 되돌리기 ----------
+  const handleReset = () => {
+    if (!window.confirm('이 배너에서 편집한 내용(문구·이미지·색상)을 모두 지우고 처음 상태로 돌릴까요?')) return;
+    slotsRef.current.forEach((slot) => slot.images.forEach(releaseImage)); // 업로드 이미지 메모리 정리
+    discardDeleted();
+    const next = createInitialSlots();
+    slotsRef.current = next;
+    setSlots(next);
+    setVisibility(initialVisibility);
+    selectSlot(next[0].id);
+    setExportError(null);
+  };
+
+  // 패널 "텍스트" 섹션: 선택한 배너의 문구 (배너가 여러 개인데 선택 안 했으면 표시 안 함)
+  const textSlot = isMulti ? activeSlot : mainSlotForText(slots);
+  const textSlotIndex = textSlot ? slots.indexOf(textSlot) : -1;
 
   // ---------- 화면 ----------
   const titleHeight =
@@ -519,7 +587,7 @@ export default function EditorPage({ banner }: EditorPageProps) {
                 showSelection={slots.length > 1}
                 visibility={visibility}
                 textOverflow={overflows[index]}
-                fitMode={getFitMode(slot, supportsFill)}
+                fitMode={getFitMode(slot, getSelectedImage(slot), supportsFill)}
                 isImageEditing={isImageEditing}
                 editingField={editingField}
                 gradientFillId={picker?.fillId ?? null}
@@ -603,6 +671,18 @@ export default function EditorPage({ banner }: EditorPageProps) {
         exportError={exportError}
         hasExportImage={exportableSlots.length > 0}
         exportNote={slots.length > 1 && exportableSlots.length > 0 ? `× ${exportableSlots.length}장` : undefined}
+        onReset={handleReset}
+        textSection={
+          template && textSlot ? (
+            <TextSection
+              template={template}
+              content={textSlot.content}
+              lines={textLayouts[textSlotIndex]?.lines ?? { mainTitle: 0, subtitle: 0 }}
+              textWidth={getTextWidth(template, textSlot.content, visibility.showBadge)}
+              onChange={(field, value) => handleTextChange(textSlot.id, field, value)}
+            />
+          ) : undefined
+        }
         selectionMessage={isMulti && !activeSlot ? SELECT_BANNER_MESSAGE : null}
         colorSection={
           supportsFill && activeSlot ? (
@@ -634,17 +714,24 @@ export default function EditorPage({ banner }: EditorPageProps) {
         />
       )}
 
-      {/* 배너 삭제 후 되돌리기 안내 (5초) */}
-      {deletedBanner && (
-        <div className="editor-toast" role="status">
-          <span>{deletedBanner.index + 1}번 배너를 삭제했어요</span>
-          {slots.length < maxBanners && (
-            <button type="button" className="editor-toast__action" onClick={handleUndoDelete}>
-              되돌리기
-            </button>
-          )}
-        </div>
-      )}
+      {/* 화면 아래 안내: 배너 삭제 후 되돌리기(5초) · 다운로드 완료(3초) */}
+      <div className="editor-toasts">
+        {deletedBanner && (
+          <div className="editor-toast" role="status">
+            <span>{deletedBanner.index + 1}번 배너를 삭제했어요</span>
+            {slots.length < maxBanners && (
+              <button type="button" className="editor-toast__action" onClick={handleUndoDelete}>
+                되돌리기
+              </button>
+            )}
+          </div>
+        )}
+        {notice && (
+          <div className="editor-toast" role="status">
+            <span>{notice}</span>
+          </div>
+        )}
+      </div>
 
       {/* 배너 순서 안내 (여러 개일 때) — 화면 읽기 프로그램용 */}
       {isMulti && slots.length > 1 && (

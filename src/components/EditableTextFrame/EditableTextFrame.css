@@ -23,7 +23,15 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-/* 평소 표시: 허용 줄 수까지만 + 넘치면 마지막에 … */
+/* 줄 수 초과: 넘친 줄도 모두 보여주고 빨간 테두리 (Editor 전용 표시) */
+.text-frame.is-overflow,
+.text-frame.is-overflow:hover {
+  outline: calc(2px / var(--view-scale, 1)) solid var(--color-error);
+  outline-offset: calc(2px / var(--view-scale, 1));
+  overflow: visible;
+}
+
+/* 평소 표시: 허용 줄 수까지만 (한 줄 텍스트는 끝을 …로) */
 .text-frame__text {
   display: -webkit-box;
   -webkit-box-orient: vertical;

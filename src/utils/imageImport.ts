@@ -70,6 +70,7 @@ async function blobToImage(
       src,
       naturalWidth: size.width,
       naturalHeight: size.height,
+      isPng: blob.type === 'image/png',
       transform: DEFAULT_IMAGE_TRANSFORM,
     };
   } catch {

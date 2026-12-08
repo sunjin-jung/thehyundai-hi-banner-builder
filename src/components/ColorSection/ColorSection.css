@@ -106,3 +106,11 @@
 .color-section__icon-btn:hover {
   background: var(--color-gray-30);
 }
+
+/* 적용 대상 안내 (배경 색상) */
+.color-section__hint {
+  margin-top: -4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-gray-400);
+}

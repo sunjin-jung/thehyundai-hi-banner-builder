@@ -15,7 +15,7 @@ interface ColorSectionProps {
 }
 
 /**
- * Control Panel "색상" 섹션 (Figma: 색상 + / 행: 견본·HEX | 투명도 % | 눈 | −)
+ * Control Panel "배경 색상" 섹션 — 배너 배경(이미지 아래)에 칠해지는 색 (Figma: 색상 + / 행: 견본·HEX | 투명도 % | 눈 | −)
  * 목록 위쪽 레이어가 배너에서도 위에 그려집니다.
  */
 export default function ColorSection({ fills, onAdd, onChange, onRemove, onOpenPicker, activePickerId }: ColorSectionProps) {
@@ -25,13 +25,14 @@ export default function ColorSection({ fills, onAdd, onChange, onRemove, onOpenP
   return (
     <section className="control-panel__section color-section">
       <div className="color-section__head">
-        <h3 className="control-panel__section-title">색상</h3>
-        <button type="button" className="color-section__icon-btn" onClick={onAdd} aria-label="색상 추가">
+        <h3 className="control-panel__section-title">배경 색상</h3>
+        <button type="button" className="color-section__icon-btn" onClick={onAdd} aria-label="배경 색상 추가">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </button>
       </div>
+      <p className="color-section__hint">이미지 아래, 배너 배경에 칠해지는 색이에요. 글자 색은 바뀌지 않아요.</p>
 
       {rows.length > 0 && (
         <ul className="color-section__list">

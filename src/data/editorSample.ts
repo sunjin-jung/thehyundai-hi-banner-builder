@@ -15,23 +15,26 @@ export const sampleUploadedImages: UploadedImage[] = [
   { id: 'img-4', fileName: 'chair01chair01chair01.jpg', sourceType: 'sample', src: sampleInterior, transform: DEFAULT_IMAGE_TRANSFORM },
 ];
 
-/** 배너 위 텍스트·뱃지 기본값 (Preview에서 클릭해 수정) */
+/**
+ * 배너 위 텍스트·뱃지 기본값.
+ * 타이틀은 빈 칸으로 시작 → 예시 문구는 bannerTemplates.ts의 placeholder(회색 안내 문구)로만 보임
+ */
 export const defaultBannerContent: BannerContent = {
-  mainTitle: '배너 메인 타이틀은 최대 2줄까지 노출\n여기 입력해주세요',
-  subtitle: '배너 서브 타이틀은 최대 2줄까지 노출\n여기를 클릭해서 입력해주세요',
+  mainTitle: '',
+  subtitle: '',
   badge: { text: '퍼프데이' },
 };
 
 /** 띠 배너 문구 기본값 */
 export const stripBannerContent: BannerContent = {
-  mainTitle: '갓 출시된 주방 신상템 만나보기',
+  mainTitle: '',
   subtitle: '',
   badge: { text: 'AD' },
 };
 
-/** 정방형 2열 배너 문구 기본값 (Figma: "배너 타이틀") */
+/** 정방형 2열 배너 문구 기본값 */
 export const squareBannerContent: BannerContent = {
-  mainTitle: '배너 타이틀',
+  mainTitle: '',
   subtitle: '',
   badge: { text: 'AD' },
 };
@@ -46,7 +49,7 @@ export const getDefaultContent = (layout: BannerLayout): BannerContent =>
  */
 export const createStripSampleImages = (): UploadedImage[] => [
   { id: 'strip-photo', fileName: 'interior.jpg', sourceType: 'sample', src: sampleInterior, transform: DEFAULT_IMAGE_TRANSFORM },
-  { id: 'strip-card', fileName: 'thehyundai-card.png', sourceType: 'sample', src: sampleCard, transform: DEFAULT_IMAGE_TRANSFORM },
+  { id: 'strip-card', fileName: 'thehyundai-card.png', sourceType: 'sample', src: sampleCard, isPng: true, transform: DEFAULT_IMAGE_TRANSFORM },
 ];
 
 /** 정방형 2열 배너 샘플 이미지 — 배너마다 새로 만들어 넣음 */

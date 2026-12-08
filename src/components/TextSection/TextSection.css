@@ -1,0 +1,63 @@
+/* Control Panel "텍스트" 섹션 */
+.text-section__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.text-section__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.text-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-section__label {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-gray-700);
+}
+
+/* "1/2줄" — 넘으면 빨간색 */
+.text-section__counter {
+  font-size: 13px;
+  color: var(--color-gray-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-section__counter.is-over {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error);
+}
+
+.text-section__input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-gray-800);
+  background: var(--color-white);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 8px;
+  resize: none;
+  field-sizing: content; /* 여러 줄 칸: 내용만큼 높이가 늘어남 (넘친 줄도 보이게) */
+}
+
+.text-section__input::placeholder {
+  color: var(--color-gray-400);
+}
+
+.text-section__input:focus {
+  outline: none;
+  border-color: var(--color-edit-blue);
+}
+
+.text-section__input.is-over {
+  border-color: var(--color-error);
+}

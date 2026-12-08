@@ -15,7 +15,7 @@ export const MIN_FREE_IMAGE_SCALE = 0.05;
 /**
  * 이미지 배치 규칙
  * - cover: 배너를 항상 빈틈없이 채움 (기본)
- * - free : 색상 배경이 있는 배너 — 배너보다 작게 줄이고 원하는 위치에 둘 수 있음
+ * - free : 색상 배경이 있거나 PNG 이미지인 띠 배너 — 배너보다 작게 줄이고 원하는 위치에 둘 수 있음
  */
 export type FitMode = 'cover' | 'free';
 
